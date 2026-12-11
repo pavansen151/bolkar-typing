@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>बोलकर टाइपिंग – ड्राफ्टिंग डेस्क</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Tiro+Devanagari+Hindi&family=Hind:wght@400;700&family=Mukta:wght@400;700&family=Martel:wght@400;700&family=Kalam:wght@400;700&family=Yatra+One&family=Khand:wght@400;700&family=Karma:wght@400;700&family=Noto+Serif:wght@400;700&family=Roboto:wght@400;700&family=Lora:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari",Arial,sans-serif;background:#eef1f5;color:#1d2430;font-size:14px}
+header{background:#14324f;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header .steps{font-size:13px;opacity:.9}
+.bar{background:#fff;border-bottom:1px solid #d6dbe3;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;z-index:5}
+.grp{display:flex;gap:4px;align-items:center;padding-right:8px;border-right:1px solid #e3e6eb}
+.grp:last-child{border-right:0}
+button,select,input{font-family:inherit;font-size:13px}
+button{border:1px solid #c8ced8;background:#f7f9fc;border-radius:6px;padding:6px 9px;cursor:pointer;min-height:32px}
+button:hover{background:#e8eef7}
+button.pri{background:#1f6feb;color:#fff;border-color:#1f6feb}
+button.pri:hover{background:#1858c0}
+select,input[type=number],input[type=text]{border:1px solid #c8ced8;border-radius:6px;padding:5px;min-height:32px;background:#fff}
+#mic{font-size:16px;padding:6px 14px;border-radius:20px;background:#e5484d;color:#fff;border-color:#e5484d;font-weight:700}
+#mic.on{animation:pulse 1s infinite;background:#b4232a}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(229,72,77,.3)}}
+main{display:flex;min-height:calc(100vh - 110px)}
+aside{width:270px;background:#fff;border-right:1px solid #d6dbe3;padding:10px;overflow:auto;flex-shrink:0}
+aside h3{font-size:14px;margin:12px 0 6px;color:#14324f}
+aside button{width:100%;text-align:left;margin-bottom:5px}
+aside .row{display:flex;gap:5px}
+aside .row button{width:auto;flex:1;text-align:center}
+.note{font-size:12px;color:#6a7280;margin-top:6px}
+#help{display:none;background:#fff4d6;border:1px solid #e9c46a;padding:8px 12px;margin:8px;border-radius:8px}
+#interim{color:#8a93a3;font-style:italic;padding:0 12px;min-height:18px}
+.stage{flex:1;overflow:auto;padding:20px}
+#sheet{background:#fff;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.15);position:relative}
+#ed{outline:none;min-height:100%;word-wrap:break-word;font-size:14pt;line-height:1.5;text-align:justify}
+#ed p{margin:0 0 6pt}
+.pb{page-break-after:always;break-after:page;border-top:2px dashed #9aa5b5;margin:10px 0;height:0}
+.dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;align-items:center;justify-content:center}
+.dlg .box{background:#fff;border-radius:10px;padding:16px;width:min(460px,94vw);max-height:90vh;overflow:auto}
+.dlg label{display:block;margin:8px 0 3px;font-weight:700}
+.dlg .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlg .g2 input{width:100%}
+.stat{font-size:12px;color:#5b6472;padding:4px 12px}
+footer{text-align:center;font-size:12px;color:#7a8291;padding:8px}
+@media (max-width:800px){main{flex-direction:column}aside{width:auto;border-right:0;border-bottom:1px solid #d6dbe3}}
+</style>
+<style id="pagecss"></style>
+<style id="printcss"></style>
+</head>
+<body>
+<header>
+  <h1>🎙️ बोलकर टाइपिंग</h1>
+  <span class="steps">① माइक दबाकर बोलें &nbsp; ② फ़ॉन्ट और पेज चुनें &nbsp; ③ प्रिंट या डाउनलोड करें</span>
+</header>
+
+<div class="bar">
+  <div class="grp">
+    <button id="mic" title="बोलकर लिखें">🎤 बोलें</button>
+    <select id="lang" title="भाषा">
+      <option value="hi-IN">हिंदी</option>
+      <option value="en-IN">English</option>
+    </select>
+  </div>
+  <div class="grp">
+    <button data-c="undo" title="Undo">↶</button>
+    <button data-c="redo" title="Redo">↷</button>
+    <button data-c="bold" title="Bold"><b>B</b></button>
+    <button data-c="italic" title="Italic"><i>I</i></button>
+    <button data-c="underline" title="Underline"><u>U</u></button>
+  </div>
+  <div class="grp">
+    <button data-c="justifyLeft" title="बाएँ">⯇</button>
+    <button data-c="justifyCenter" title="बीच">≡</button>
+    <button data-c="justifyRight" title="दाएँ">⯈</button>
+    <button data-c="justifyFull" title="दोनों ओर">☰</button>
+    <button data-c="insertOrderedList" title="नंबर">1.</button>
+    <button data-c="insertUnorderedList" title="बुलेट">•</button>
+    <button data-c="indent" title="आगे">⇥</button>
+    <button data-c="outdent" title="पीछे">⇤</button>
+  </div>
+  <div class="grp">
+    <select id="hiFont" title="हिंदी फ़ॉन्ट"></select>
+    <select id="enFont" title="English font"></select>
+    <select id="fsize" title="साइज़"></select>
+    <select id="lh" title="लाइन स्पेस">
+      <option value="1">लाइन 1.0</option><option value="1.15">1.15</option><option value="1.5" selected>1.5</option><option value="2">2.0</option>
+    </select>
+  </div>
+  <div class="grp">
+    <button onclick="openDlg('pageDlg')">📄 पेज सेटअप</button>
+    <button onclick="insertPB()" title="नया पेज">⤓ पेज ब्रेक</button>
+    <button onclick="openDlg('findDlg')">🔎 ढूँढें/बदलें</button>
+  </div>
+  <div class="grp">
+    <button class="pri" onclick="doPrint()">🖨️ प्रिंट</button>
+    <button onclick="dlWord()">⬇ Word</button>
+    <button onclick="dlHTML()">⬇ HTML</button>
+  </div>
+</div>
+<div id="help">🎤 माइक इस ब्राउज़र में नहीं चला। <b>Chrome या Edge</b> में खोलें और माइक की अनुमति (Allow) दें। या Windows पर <b>Windows + H</b> दबाकर बोलें — यह किसी भी बॉक्स में काम करता है।</div>
+<div id="interim"></div>
+
+<main>
+<aside>
+  <h3>📁 मेरी फ़ाइलें</h3>
+  <input type="text" id="fname" placeholder="फ़ाइल का नाम (जैसे: रमेश किरायानामा)" style="width:100%;margin-bottom:6px">
+  <div class="row"><button onclick="newFile()">नई</button><button onclick="document.getElementById('openIn').click()">खोलें</button></div>
+  <div class="row"><button class="pri" onclick="saveFile()">💾 सेव करें</button><button onclick="saveAs()">कॉपी सेव</button></div>
+  <input type="file" id="openIn" accept=".json,.bkt,.html,.htm,.doc" style="display:none">
+  <div class="note">सेव की गई फ़ाइल में लिखा हुआ, फ़ॉन्ट और पेज सेटिंग सब रहता है। बाद में "खोलें" से वापस लाकर बदलाव करें और प्रिंट करें।</div>
+  <div id="recentBox" style="display:none"><h3>🕘 हाल की फ़ाइलें</h3><div id="recent"></div></div>
+  <h3>📑 तैयार ड्राफ्ट</h3>
+  <div id="tpls"></div>
+  <div class="note">ड्राफ्ट नमूना है; ज़रूरत हो तो वकील से जाँच करवा लें।</div>
+</aside>
+<div class="stage">
+  <div id="sheet"><div id="ed" contenteditable="true" spellcheck="false"><p>यहाँ लिखें या 🎤 बोलें दबाकर बोलना शुरू करें…</p></div></div>
+  <div class="stat" id="stat"></div>
+</div>
+</main>
+<footer>© बोलकर टाइपिंग</footer>
+
+<div class="dlg" id="pageDlg"><div class="box">
+  <h3 style="margin-top:0">📄 पेज सेटअप</h3>
+  <label>पेज का साइज़</label>
+  <select id="psize" style="width:100%">
+    <option value="A4">A4 (210 × 297 mm)</option>
+    <option value="Legal">Legal (8.5 × 14 in) – कोर्ट</option>
+    <option value="F4">Foolscap / F4 (8.5 × 13 in)</option>
+    <option value="Letter">Letter (8.5 × 11 in)</option>
+    <option value="A3">A3 (297 × 420 mm)</option>
+    <option value="A5">A5 (148 × 210 mm)</option>
+    <option value="Custom">Custom (अपना साइज़)</option>
+  </select>
+  <div class="g2" id="customBox" style="display:none;margin-top:6px">
+    <div>चौड़ाई (mm)<input type="number" id="cw" value="210"></div>
+    <div>लंबाई (mm)<input type="number" id="ch" value="297"></div>
+  </div>
+  <label>दिशा</label>
+  <select id="orient" style="width:100%"><option value="p">खड़ा (Portrait)</option><option value="l">आड़ा (Landscape)</option></select>
+  <label>मार्जिन (इंच में)</label>
+  <select id="mpreset" style="width:100%;margin-bottom:6px">
+    <option value="">— तैयार मार्जिन चुनें —</option>
+    <option value="1,1,1,1">सामान्य (Normal) 1"</option>
+    <option value="1,1,1.5,1">कोर्ट (बाएँ 1.5")</option>
+    <option value="0.5,0.5,0.5,0.5">कम (Narrow) 0.5"</option>
+  </select>
+  <div class="g2">
+    <div>ऊपर<input type="number" step="0.1" id="mt" value="1"></div>
+    <div>नीचे<input type="number" step="0.1" id="mb" value="1"></div>
+    <div>बाएँ<input type="number" step="0.1" id="ml" value="1"></div>
+    <div>दाएँ<input type="number" step="0.1" id="mr" value="1"></div>
+  </div>
+  <label><input type="checkbox" id="stamp"> स्टाम्प पेपर (पहले पेज पर ऊपर खाली जगह)</label>
+  <div>पहले पेज का ऊपरी मार्जिन (इंच)<input type="number" step="0.5" id="stampTop" value="4" style="width:80px"></div>
+  <label><input type="checkbox" id="pnum"> पेज नंबर (पृष्ठ 1, 2…) नीचे</label>
+  <label><input type="checkbox" id="border"> पेज बॉर्डर</label>
+  <div style="margin-top:12px;text-align:right"><button class="pri" onclick="closeDlg('pageDlg')">ठीक है</button></div>
+</div></div>
+
+<div class="dlg" id="findDlg"><div class="box">
+  <h3 style="margin-top:0">🔎 ढूँढें और बदलें</h3>
+  <label>ढूँढें</label><input type="text" id="fFind" style="width:100%">
+  <label>इससे बदलें</label><input type="text" id="fRep" style="width:100%">
+  <div style="margin-top:12px;text-align:right"><button onclick="doReplace()">सब बदलें</button> <button class="pri" onclick="closeDlg('findDlg')">बंद</button></div>
+  <div id="fRes" class="note"></div>
+</div></div>
+
+<script>
+const ed=document.getElementById('ed'),$=id=>document.getElementById(id);
+const HI=["Noto Sans Devanagari","Noto Serif Devanagari","Tiro Devanagari Hindi","Hind","Mukta","Martel","Kalam","Yatra One","Khand","Karma","Mangal","Nirmala UI","Kokila","Aparajita","Utsaah"];
+const EN=["Times New Roman","Arial","Calibri","Cambria","Georgia","Garamond","Book Antiqua","Bookman Old Style","Verdana","Tahoma","Courier New","Noto Serif","Roboto","Lora"];
+HI.forEach(f=>$('hiFont').add(new Option('हिंदी: '+f,f)));
+EN.forEach(f=>$('enFont').add(new Option('English: '+f,f)));
+[8,9,10,11,12,13,14,15,16,18,20,22,24,26,28,32,36].forEach(s=>$('fsize').add(new Option(s+' pt',s)));
+$('hiFont').value="Noto Serif Devanagari";$('enFont').value="Times New Roman";$('fsize').value=14;
+const SIZES={A4:[210,297],Legal:[215.9,355.6],F4:[215.9,330.2],Letter:[215.9,279.4],A3:[297,420],A5:[148,210]};
+let S={psize:"A4",cw:210,ch:297,orient:"p",mt:1,mb:1,ml:1,mr:1,stamp:false,stampTop:4,pnum:false,border:false,hiFont:"Noto Serif Devanagari",enFont:"Times New Roman",fsize:14,lh:"1.5"};
+const fam=(en,hi)=>`'${en}','${hi}',serif`;
+
+// ---- selection keep ----
+let saved=null;
+function keepSel(){const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange();}
+['keyup','mouseup','input','focus'].forEach(e=>ed.addEventListener(e,()=>{keepSel();stat();}));
+function restoreSel(){ed.focus();if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved);}}
+function hasSel(){const s=getSelection();return s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode);}
+
+// ---- toolbar ----
+document.querySelectorAll('[data-c]').forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.c,false,null);keepSel();});
+document.execCommand('styleWithCSS',false,true);
+function applyFont(){
+  S.hiFont=$('hiFont').value;S.enFont=$('enFont').value;
+  const f=fam(S.enFont,S.hiFont);
+  if(saved&&!saved.collapsed){restoreSel();document.execCommand('fontName',false,f);keepSel();}
+  else{ed.style.fontFamily=f;ed.querySelectorAll('[style*="font-family"]').forEach(n=>n.style.fontFamily='');}
+}
+$('hiFont').onchange=applyFont;$('enFont').onchange=applyFont;
+$('fsize').onchange=()=>{
+  const v=$('fsize').value;
+  if(saved&&!saved.collapsed){restoreSel();document.execCommand('fontSize',false,7);
+    ed.querySelectorAll('font[size="7"]').forEach(n=>{n.removeAttribute('size');n.style.fontSize=v+'pt';});
+    ed.querySelectorAll('span').forEach(n=>{if(n.style.fontSize==='xxx-large')n.style.fontSize=v+'pt';});keepSel();}
+  else{S.fsize=v;ed.style.fontSize=v+'pt';}
+};
+$('lh').onchange=()=>{S.lh=$('lh').value;ed.style.lineHeight=S.lh;};
+function insertPB(){restoreSel();document.execCommand('insertHTML',false,'<div class="pb" contenteditable="false"></div><p><br></p>');keepSel();}
+
+// ---- page setup ----
+function readPage(){
+  S.psize=$('psize').value;S.cw=+$('cw').value;S.ch=+$('ch').value;S.orient=$('orient').value;
+  ['mt','mb','ml','mr','stampTop'].forEach(k=>S[k]=+$(k).value);
+  S.stamp=$('stamp').checked;S.pnum=$('pnum').checked;S.border=$('border').checked;applyPage();
+}
+function dims(){let [w,h]=S.psize==='Custom'?[S.cw,S.ch]:SIZES[S.psize];if(S.orient==='l')[w,h]=[h,w];return[w,h];}
+function applyPage(){
+  const[w,h]=dims();$('customBox').style.display=S.psize==='Custom'?'grid':'none';
+  const top=S.stamp?S.stampTop:S.mt;
+  const sh=$('sheet');sh.style.width=w+'mm';sh.style.minHeight=h+'mm';
+  sh.style.padding=`${top}in ${S.mr}in ${S.mb}in ${S.ml}in`;
+  sh.style.backgroundImage=`repeating-linear-gradient(to bottom,transparent 0,transparent calc(${h}mm - 2px),#c5ccd8 calc(${h}mm - 2px),#c5ccd8 ${h}mm)`;
+  sh.style.outline=S.border?'none':'';
+  $('pagecss').textContent=S.border?`#ed{border:1.5px solid #333;padding:8px}`:'';
+  $('printcss').textContent=printCSS();
+}
+function printCSS(){
+  const[w,h]=dims();
+  let c=`@page{size:${w}mm ${h}mm;margin:${S.mt}in ${S.mr}in ${S.mb}in ${S.ml}in;${S.pnum?"@bottom-center{content:'पृष्ठ ' counter(page);font-size:10pt}":""}}`;
+  if(S.stamp)c+=`@page:first{margin-top:${S.stampTop}in}`;
+  c+=`@media print{body{background:#fff}header,.bar,aside,footer,#help,#interim,.stat,.dlg{display:none!important}main,.stage{display:block;padding:0;margin:0;overflow:visible}#sheet{width:auto!important;min-height:0!important;padding:0!important;box-shadow:none!important;background:none!important;margin:0}.pb{border:0;margin:0}${S.border?'#ed{border:1.5px solid #000;padding:8px}':''}}`;
+  return c;
+}
+['psize','cw','ch','orient','mt','mb','ml','mr','stamp','stampTop','pnum','border'].forEach(id=>$(id).addEventListener('input',readPage));
+$('mpreset').onchange=()=>{const v=$('mpreset').value;if(!v)return;const[t,b,l,r]=v.split(',');$('mt').value=t;$('mb').value=b;$('ml').value=l;$('mr').value=r;readPage();};
+function openDlg(id){$(id).style.display='flex';}function closeDlg(id){$(id).style.display='none';}
+document.querySelectorAll('.dlg').forEach(d=>d.onclick=e=>{if(e.target===d)d.style.display='none';});
+
+// ---- find replace ----
+function doReplace(){
+  const f=$('fFind').value,r=$('fRep').value;if(!f)return;let n=0;
+  const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let t;
+  while(t=w.nextNode()){if(t.nodeValue.includes(f)){n+=t.nodeValue.split(f).length-1;t.nodeValue=t.nodeValue.split(f).join(r);}}
+  $('fRes').textContent=n+' जगह बदला गया';
+}
+
+// ---- stats ----
+function stat(){const t=ed.innerText.trim();$('stat').textContent=`शब्द: ${t?t.split(/\s+/).length:0} | अक्षर: ${t.length}`;}
+
+// ---- voice ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+function cmd(t,hi){
+  let s=' '+t.trim()+' ';
+  const rep=[[/\s(नई लाइन|न्यू लाइन|new line)\s/gi,'\n'],[/\s(नया पैराग्राफ|नया पैरा|new paragraph)\s/gi,'\n\n'],
+    [/\s(पूर्ण विराम|फुल स्टॉप|full stop|period)\s/gi,hi?'। ':'. '],[/\s(कॉमा|अल्पविराम|comma)\s/gi,', '],
+    [/\s(प्रश्नचिह्न|प्रश्न चिन्ह|question mark)\s/gi,'? '],[/\s(कोलन|colon)\s/gi,': '],[/\s(डैश|dash|hyphen)\s/gi,' - ']];
+  rep.forEach(([a,b])=>{s=s.replace(a,' '+b+' ');s=s.replace(a,' '+b+' ');});
+  return s.replace(/ +([।.,?:])/g,'$1').replace(/ *\n */g,'\n').replace(/^ +/,'');
+}
+function insertSpoken(txt){
+  restoreSel();
+  const parts=txt.split('\n');
+  parts.forEach((p,i)=>{if(i>0)document.execCommand('insertParagraph');if(p)document.execCommand('insertText',false,p);});
+  if(!/\n$/.test(txt))document.execCommand('insertText',false,' ');
+  keepSel();stat();
+}
+$('mic').onclick=()=>{
+  if(!SR){$('help').style.display='block';return;}
+  if(listening){listening=false;rec&&rec.stop();return;}
+  if(ed.innerText.trim()==='यहाँ लिखें या 🎤 बोलें दबाकर बोलना शुरू करें…'){ed.innerHTML='<p><br></p>';ed.focus();keepSel();}
+  rec=new SR();rec.lang=$('lang').value;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
+    if(r.isFinal)insertSpoken(cmd(r[0].transcript,rec.lang==='hi-IN'));else im+=r[0].transcript;}
+    $('interim').textContent=im;};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){$('help').style.display='block';listening=false;}};
+  rec.onend=()=>{$('interim').textContent='';if(listening){try{rec.start();}catch(x){}}else $('mic').classList.remove('on'),$('mic').textContent='🎤 बोलें';};
+  try{rec.start();listening=true;$('mic').classList.add('on');$('mic').textContent='⏹ रोकें';}catch(x){$('help').style.display='block';}
+};
+$('lang').onchange=()=>{if(listening){listening=false;rec.stop();setTimeout(()=>$('mic').click(),400);}};
+
+// ---- files ----
+function snapshot(){S.hiFont=$('hiFont').value;S.enFont=$('enFont').value;return{app:'bolkar-typing',v:1,name:$('fname').value||'बिना नाम',html:ed.innerHTML,docStyle:ed.getAttribute('style')||'',settings:S,saved:new Date().toISOString()};}
+function restore(o){
+  ed.innerHTML=o.html||'';ed.setAttribute('style',o.docStyle||'');S=Object.assign(S,o.settings||{});
+  $('fname').value=o.name||'';
+  ['psize','cw','ch','orient','mt','mb','ml','mr','stampTop'].forEach(k=>$(k).value=S[k]);
+  $('stamp').checked=S.stamp;$('pnum').checked=S.pnum;$('border').checked=S.border;
+  $('hiFont').value=S.hiFont;$('enFont').value=S.enFont;$('fsize').value=S.fsize;$('lh').value=S.lh;
+  applyPage();stat();
+}
+function safeName(){return($('fname').value||'draft').replace(/[\\/:*?"<>|]/g,'_');}
+function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function saveFile(){const o=snapshot();download(safeName()+'.bkt.json',JSON.stringify(o),'application/json');remember(o);}
+function saveAs(){const n=prompt('नई कॉपी का नाम लिखें',($('fname').value||'draft')+' - copy');if(!n)return;$('fname').value=n;saveFile();}
+function newFile(){if(!confirm('नई फ़ाइल शुरू करें? जो सेव नहीं हुआ वह हट जाएगा।'))return;ed.innerHTML='<p><br></p>';$('fname').value='';stat();ed.focus();}
+$('openIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const t=r.result;
+    try{const o=JSON.parse(t);if(o.html!==undefined){restore(o);return;}}catch(x){}
+    const d=new DOMParser().parseFromString(t,'text/html');
+    const meta=d.getElementById('bkt-data');
+    if(meta){try{restore(JSON.parse(decodeURIComponent(meta.textContent)));return;}catch(x){}}
+    const body=d.querySelector('#ed')||d.querySelector('.Section1')||d.body;
+    ed.innerHTML=body?body.innerHTML:t;$('fname').value=f.name.replace(/\.(html?|doc)$/i,'');stat();
+  };r.readAsText(f);e.target.value='';
+};
+// recent (localStorage if allowed)
+let LS=null;try{localStorage.setItem('_t','1');localStorage.removeItem('_t');LS=localStorage;}catch(x){LS=null;}
+function remember(o){if(!LS)return;try{let l=JSON.parse(LS.getItem('bkt_recent')||'[]').filter(x=>x.name!==o.name);l.unshift(o);l=l.slice(0,12);LS.setItem('bkt_recent',JSON.stringify(l));showRecent();}catch(x){}}
+function showRecent(){if(!LS)return;let l=[];try{l=JSON.parse(LS.getItem('bkt_recent')||'[]');}catch(x){}
+  $('recentBox').style.display=l.length?'block':'none';$('recent').innerHTML='';
+  l.forEach(o=>{const b=document.createElement('button');b.textContent='📄 '+o.name+' ('+new Date(o.saved).toLocaleDateString('hi-IN')+')';b.onclick=()=>restore(o);$('recent').appendChild(b);});}
+setInterval(()=>{if(LS&&$('fname').value){try{remember(snapshot());}catch(x){}}},10000);
+showRecent();
+
+// ---- output ----
+function fontLink(){return'<link rel="stylesheet" href="'+$('gf').href.replace(/&/g,'&amp;')+'">';}
+function doPrint(){applyPage();window.print();}
+function docHTML(forWord){
+  const[w,h]=dims();const st=ed.getAttribute('style')||'';
+  const data='<script type="application/json" id="bkt-data">'+encodeURIComponent(JSON.stringify(snapshot()))+'<\/script>';
+  if(forWord){
+    return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${safeName()}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page Section1{size:${w}mm ${h}mm;margin:${S.stamp?S.stampTop:S.mt}in ${S.mr}in ${S.mb}in ${S.ml}in;${S.orient==='l'?'mso-page-orientation:landscape;':''}}div.Section1{page:Section1}p{margin:0 0 6pt}.pb{page-break-after:always}</style></head>
+<body><div class="Section1" style="${st}">${ed.innerHTML.replace(/<div class="pb"[^>]*><\/div>/g,'<br clear=all style="page-break-before:always">')}</div></body></html>`;
+  }
+  return`<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><title>${safeName()}</title>${fontLink()}
+<style>body{margin:0;background:#eee}#ed{background:#fff;margin:20px auto;width:${w}mm;min-height:${h}mm;padding:${S.stamp?S.stampTop:S.mt}in ${S.mr}in ${S.mb}in ${S.ml}in;box-sizing:border-box;${st}}#ed p{margin:0 0 6pt}.pb{break-after:page}
+${printCSS().replace('@media print{','@media print{#ed{margin:0;width:auto;min-height:0;padding:0!important}button{display:none}')}</style></head>
+<body><div style="text-align:center;padding:8px"><button onclick="print()" style="font-size:16px;padding:8px 18px">🖨️ प्रिंट करें</button></div><div id="ed">${ed.innerHTML}</div>${data}</body></html>`;
+}
+function dlWord(){download(safeName()+'.doc','\ufeff'+docHTML(true),'application/msword');}
+function dlHTML(){download(safeName()+'.html',docHTML(false),'text/html');}
+
+// ---- templates ----
+const B='____________';
+const T={
+"शपथ पत्र (सामान्य)":`<p style="text-align:center"><b><u>शपथ पत्र</u></b></p>
+<p>मैं ${B} पुत्र/पुत्री/पत्नी श्री ${B}, आयु ${B} वर्ष, जाति ${B}, निवासी ${B}, तहसील ${B}, जिला ${B} (राज्य ${B}) शपथपूर्वक निम्नलिखित कथन करता/करती हूँ :-</p>
+<p>1. यह कि मैं उपरोक्त पते का स्थायी निवासी/निवासिनी हूँ।</p>
+<p>2. यह कि ${B}${B}${B}${B}</p>
+<p>3. यह कि ${B}${B}${B}${B}</p>
+<p>4. यह कि यह शपथ पत्र ${B} के प्रयोजन हेतु प्रस्तुत किया जा रहा है।</p>
+<p>5. यह कि मेरे द्वारा दिया गया उपरोक्त विवरण पूर्णतः सत्य एवं सही है, इसमें कुछ भी छिपाया नहीं गया है।</p>
+<p style="text-align:right"><b>शपथकर्ता</b><br>(${B})</p>
+<p style="text-align:center"><b><u>सत्यापन</u></b></p>
+<p>मैं उपरोक्त शपथकर्ता सत्यापित करता/करती हूँ कि इस शपथ पत्र के पैरा संख्या 1 से 5 तक में वर्णित तथ्य मेरी व्यक्तिगत जानकारी में सत्य एवं सही हैं। इसमें कोई बात असत्य नहीं है और न ही कोई तथ्य छिपाया गया है। ईश्वर मेरी सहायता करे।</p>
+<p>स्थान : ${B}<br>दिनांक : ${B}</p>
+<p style="text-align:right"><b>शपथकर्ता</b></p>`,
+"किरायानामा":`<p style="text-align:center"><b><u>किरायानामा (किराया अनुबंध पत्र)</u></b></p>
+<p>यह किरायानामा आज दिनांक ${B} को ${B} (स्थान) पर निम्नलिखित पक्षकारों के मध्य निष्पादित किया गया :-</p>
+<p><b>प्रथम पक्ष (मकान मालिक) :</b> श्री ${B} पुत्र श्री ${B}, आयु ${B} वर्ष, निवासी ${B}।</p>
+<p><b>द्वितीय पक्ष (किरायेदार) :</b> श्री ${B} पुत्र श्री ${B}, आयु ${B} वर्ष, निवासी ${B}।</p>
+<p>यह कि प्रथम पक्ष, मकान/दुकान स्थित ${B} (जिसमें ${B} कमरे, रसोई, शौचालय आदि शामिल हैं) का स्वामी है, जिसे वह द्वितीय पक्ष को निम्न शर्तों पर किराये पर दे रहा है :-</p>
+<p>1. यह कि किरायानामा दिनांक ${B} से 11 (ग्यारह) माह की अवधि के लिए होगा, जो आपसी सहमति से आगे बढ़ाया जा सकेगा।</p>
+<p>2. यह कि मासिक किराया रु. ${B}/- (शब्दों में ${B} रुपये मात्र) होगा, जो प्रत्येक माह की ${B} तारीख तक अग्रिम रूप से देय होगा।</p>
+<p>3. यह कि द्वितीय पक्ष ने प्रथम पक्ष को रु. ${B}/- सुरक्षा राशि (सिक्योरिटी) के रूप में दिए हैं, जो मकान खाली करते समय बकाया काटकर बिना ब्याज लौटाए जाएँगे।</p>
+<p>4. यह कि बिजली एवं पानी का बिल द्वितीय पक्ष द्वारा मीटर अनुसार अलग से अदा किया जाएगा।</p>
+<p>5. यह कि द्वितीय पक्ष परिसर का उपयोग केवल ${B} (आवासीय/व्यावसायिक) प्रयोजन हेतु करेगा तथा उसे किसी अन्य को शिकमी (सब-लेट) नहीं देगा।</p>
+<p>6. यह कि द्वितीय पक्ष प्रथम पक्ष की लिखित अनुमति के बिना परिसर में कोई तोड़-फोड़ या स्थायी बदलाव नहीं करेगा तथा परिसर को साफ-सुथरी व अच्छी हालत में रखेगा।</p>
+<p>7. यह कि कोई भी पक्ष एक माह का लिखित नोटिस देकर यह किरायानामा समाप्त कर सकेगा।</p>
+<p>8. यह कि लगातार दो माह किराया न देने पर प्रथम पक्ष परिसर खाली करवाने का अधिकारी होगा।</p>
+<p>अतः यह किरायानामा दोनों पक्षों ने पढ़-सुनकर, समझकर, अपने पूर्ण होशो-हवास में, बिना किसी दबाव के, गवाहों के समक्ष हस्ताक्षर कर दिया ताकि सनद रहे और वक्त जरूरत काम आए।</p>
+<p>हस्ताक्षर प्रथम पक्ष (मकान मालिक) : ${B}&nbsp;&nbsp;&nbsp;&nbsp; हस्ताक्षर द्वितीय पक्ष (किरायेदार) : ${B}</p>
+<p><b>गवाह :</b><br>1. नाम ${B} पता ${B} हस्ताक्षर ${B}<br>2. नाम ${B} पता ${B} हस्ताक्षर ${B}</p>`,
+"प्रार्थना पत्र (अधिकारी / न्यायालय)":`<p>सेवा में,<br>श्रीमान ${B} महोदय,<br>${B} (कार्यालय/न्यायालय),<br>${B} (स्थान)।</p>
+<p><b>विषय :</b> ${B}${B} के संबंध में।</p>
+<p>महोदय,</p>
+<p>विनम्र निवेदन है कि प्रार्थी ${B} पुत्र श्री ${B}, निवासी ${B} का निवासी है। प्रार्थी निम्नलिखित निवेदन करता है :-</p>
+<p>1. यह कि ${B}${B}${B}</p>
+<p>2. यह कि ${B}${B}${B}</p>
+<p>3. यह कि ${B}${B}${B}</p>
+<p>अतः श्रीमान जी से विनम्र प्रार्थना है कि ${B}${B} करने की कृपा करें। प्रार्थी सदैव आपका आभारी रहेगा।</p>
+<p>संलग्न : 1. ${B} 2. ${B}</p>
+<p>दिनांक : ${B}<br>स्थान : ${B}</p>
+<p style="text-align:right">प्रार्थी<br>नाम : ${B}<br>पता : ${B}<br>मोबाइल : ${B}<br>हस्ताक्षर : ${B}</p>`,
+"मुख्तारनामा (पावर ऑफ अटॉर्नी)":`<p style="text-align:center"><b><u>मुख्तारनामा आम / खास</u></b></p>
+<p>मैं ${B} पुत्र श्री ${B}, आयु ${B} वर्ष, निवासी ${B} (जिसे आगे "मुख्तारकर्ता" कहा गया है) एतद्द्वारा श्री ${B} पुत्र श्री ${B}, आयु ${B} वर्ष, निवासी ${B} (जिसे आगे "मुख्तार" कहा गया है) को अपना वैध मुख्तार नियुक्त करता हूँ।</p>
+<p>यह कि मुख्तारकर्ता की संपत्ति/कार्य ${B}${B} (विवरण) के संबंध में मुख्तार को निम्न अधिकार प्रदान किए जाते हैं :-</p>
+<p>1. यह कि संपत्ति की देखरेख, प्रबंधन एवं किराया वसूल करना।</p>
+<p>2. यह कि किसी भी सरकारी/अर्द्ध-सरकारी कार्यालय, विभाग, बैंक, नगर निकाय या न्यायालय में मेरी ओर से प्रार्थना पत्र, शपथ पत्र एवं अन्य दस्तावेज़ प्रस्तुत करना एवं हस्ताक्षर करना।</p>
+<p>3. यह कि मेरी ओर से वाद/प्रतिवाद दायर करना, वकील नियुक्त करना, बयान देना एवं राजीनामा करना।</p>
+<p>4. यह कि ${B}${B}</p>
+<p>यह कि मुख्तार द्वारा उपरोक्त अधिकारों के अंतर्गत किए गए सभी वैध कार्य मुझे पूर्णतः मान्य एवं स्वीकार होंगे, मानो वे स्वयं मेरे द्वारा किए गए हों।</p>
+<p>अतः यह मुख्तारनामा मैंने अपने पूर्ण होशो-हवास में, बिना किसी दबाव के, गवाहों के समक्ष लिख दिया ताकि सनद रहे और वक्त जरूरत काम आए।</p>
+<p>स्थान : ${B}&nbsp;&nbsp;&nbsp; दिनांक : ${B}</p>
+<p style="text-align:right">हस्ताक्षर मुख्तारकर्ता : ${B}<br>हस्ताक्षर मुख्तार (स्वीकृति) : ${B}</p>
+<p><b>गवाह :</b><br>1. नाम ${B} पता ${B} हस्ताक्षर ${B}<br>2. नाम ${B} पता ${B} हस्ताक्षर ${B}</p>`,
+"Rent Agreement (English)":`<p style="text-align:center"><b><u>RENT AGREEMENT</u></b></p>
+<p>This Rent Agreement is made and executed on ${B} at ${B} between:</p>
+<p><b>Mr./Ms. ${B}</b>, S/o / D/o ${B}, aged ${B} years, R/o ${B} (hereinafter called the "LANDLORD") of the FIRST PART;</p>
+<p>AND</p>
+<p><b>Mr./Ms. ${B}</b>, S/o / D/o ${B}, aged ${B} years, R/o ${B} (hereinafter called the "TENANT") of the SECOND PART.</p>
+<p>WHEREAS the Landlord is the owner of the premises situated at ${B} and has agreed to let it out to the Tenant on the following terms and conditions:</p>
+<p>1. That the tenancy shall be for a period of 11 (eleven) months commencing from ${B}, renewable by mutual consent.</p>
+<p>2. That the monthly rent shall be Rs. ${B}/- (Rupees ${B} only), payable in advance on or before the ${B} day of each month.</p>
+<p>3. That the Tenant has paid Rs. ${B}/- as interest-free security deposit, refundable at the time of vacating after adjusting dues, if any.</p>
+<p>4. That electricity and water charges shall be paid by the Tenant as per actual meter readings.</p>
+<p>5. That the Tenant shall use the premises for ${B} purpose only and shall not sub-let it.</p>
+<p>6. That the Tenant shall not make any structural changes without the written consent of the Landlord and shall keep the premises in good condition.</p>
+<p>7. That either party may terminate this agreement by giving one month's written notice.</p>
+<p>IN WITNESS WHEREOF, both parties have signed this agreement on the date first mentioned above in the presence of the following witnesses.</p>
+<p>LANDLORD: ${B}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; TENANT: ${B}</p>
+<p><b>WITNESSES:</b><br>1. Name ${B} Address ${B} Signature ${B}<br>2. Name ${B} Address ${B} Signature ${B}</p>`
+};
+Object.keys(T).forEach(k=>{const b=document.createElement('button');b.textContent='📄 '+k;b.onclick=()=>{
+  const empty=ed.innerText.trim()===''||ed.innerText.trim()==='यहाँ लिखें या 🎤 बोलें दबाकर बोलना शुरू करें…';
+  if(!empty&&!confirm('अभी लिखा हुआ हटाकर यह ड्राफ्ट लगाएँ? (रद्द दबाएँ तो नीचे जुड़ जाएगा)')){ed.insertAdjacentHTML('beforeend',T[k]);}else ed.innerHTML=T[k];
+  if(!$('fname').value)$('fname').value=k;stat();};$('tpls').appendChild(b);});
+
+// init
+ed.style.fontFamily=fam(S.enFont,S.hiFont);ed.style.fontSize=S.fsize+'pt';ed.style.lineHeight=S.lh;
+if(!SR)$('help').style.display='block';
+applyPage();stat();
+</script>
+</body>
+</html>
